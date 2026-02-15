@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saylani Campus Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+    <!-- Auth Section -->
+    <div id="auth-section">
+        <div class="auth-container">
+            <div class="auth-sidebar text-center">
+                <div class="mb-4">
+                    <i class="fas fa-leaf fa-4x text-success"></i> <!-- Placeholder Logo -->
+                </div>
+                <h2 class="auth-title mb-2 text-dark">Campus Portal</h2>
+                <p class="text-muted">Manage reports, complaints & events in one place.</p>
+            </div>
+
+            <div class="auth-form-container">
+                <div class="mb-4">
+                    <h3>Login</h3>
+                    <p class="text-muted">Welcome back! Please login to your account.</p>
+                </div>
+
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="switchUserType('student')">Student</button>
+                    <button class="auth-tab" onclick="switchUserType('admin')">Admin</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form">
+                    <input type="hidden" id="login-role" value="student">
+                    <div class="mb-3">
+                        <label class="form-label-custom">Email</label>
+                        <input type="email" class="form-control-custom" id="login-email" placeholder="example@gmail.com"
+                            required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label-custom">Password</label>
+                        <input type="password" class="form-control-custom" id="login-password" placeholder="••••••••"
+                            required>
+                    </div>
+                    <button type="submit" class="btn-primary-custom w-100 mb-3">Log In</button>
+
+                    <button type="button" class="btn btn-outline-secondary w-100" id="show-signup"
+                        style="border-radius: 8px; border-color: #e2e8f0; padding: 10px;">
+                        <i class="fas fa-user-plus me-2"></i> Create an Account
+                    </button>
+                </form>
+
+                <!-- Signup Form (Hidden initially) -->
+                <form id="signup-form" class="d-none">
+                    <div class="mb-3">
+                        <label class="form-label-custom">Full Name</label>
+                        <input type="text" class="form-control-custom" id="signup-name" placeholder="John Doe" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Email</label>
+                        <input type="email" class="form-control-custom" id="signup-email"
+                            placeholder="example@gmail.com" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label-custom">Password</label>
+                        <input type="password" class="form-control-custom" id="signup-password" placeholder="••••••••"
+                            required>
+                    </div>
+                    <button type="submit" class="btn-success-custom w-100 mb-3">Sign Up</button>
+
+                    <button type="button" class="btn btn-outline-secondary w-100" id="show-login"
+                        style="border-radius: 8px; border-color: #e2e8f0; padding: 10px;">
+                        Back to Login
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Layout -->
+    <div id="app-layout" class="d-none">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fas fa-leaf text-success fa-2x"></i>
+                <h4 class="mb-0">Saylani</h4>
+            </div>
+
+            <ul class="nav-links">
+                <li>
+                    <a href="#" class="nav-item-link active" data-module="dashboard">
+                        <i class="fas fa-th-large"></i> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item-link" data-module="lost-found">
+                        <i class="fas fa-box-open"></i> Lost & Found
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item-link" data-module="complaints">
+                        <i class="fas fa-file-alt"></i> Complaints
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item-link" data-module="volunteers">
+                        <i class="fas fa-hands-helping"></i> Volunteers
+                    </a>
+                </li>
+            </ul>
+
+            <div class="mt-auto">
+                <button id="logout-btn" class="btn btn-outline-danger w-100" style="border-radius: 8px;">
+                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content position-relative">
+            <!-- Mobile Toggle Header -->
+            <div class="d-flex align-items-center mb-4 d-md-none">
+                <button class="btn btn-light shadow-sm me-3" id="sidebar-toggle">
+                    <i class="fas fa-bars text-primary-custom"></i>
+                </button>
+                <div class="brand mb-0">
+                    <i class="fas fa-leaf text-success fa-lg me-2"></i>
+                    <h5 class="mb-0">Saylani</h5>
+                </div>
+            </div>
+
+            <!-- Overlay for mobile sidebar -->
+            <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+            <!-- Dashboard View -->
+            <div id="dashboard-section" class="module-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-1">Dashboard</h2>
+                        <p class="text-muted">Welcome back, <span id="user-name-display">User</span>!</p>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="stat-label">Total Reports</span>
+                                <div class="stat-value" id="stat-total-reports">0</div>
+                            </div>
+                            <div class="stat-icon-wrapper bg-primary-light text-primary-custom">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="stat-label">Active Complaints</span>
+                                <div class="stat-value" id="stat-active-complaints">0</div>
+                            </div>
+                            <div class="stat-icon-wrapper" style="background: #fff1f2; color: #e11d48;">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="stat-label">Items Matched</span>
+                                <div class="stat-value" id="stat-items-matched">0</div>
+                            </div>
+                            <div class="stat-icon-wrapper" style="background: #eff6ff; color: #2563eb;">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="stat-label">Events Registered</span>
+                                <div class="stat-value" id="stat-events-registered">0</div>
+                            </div>
+                            <div class="stat-icon-wrapper" style="background: #fff7ed; color: #ea580c;">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity & Notifications -->
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="custom-card">
+                            <h5 class="mb-4">Recent Activity</h5>
+                            <div id="dashboard-content">
+                                <!-- Activity List Injected Here -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="custom-card bg-primary-custom text-white">
+                            <h5 class="mb-3">Notifications</h5>
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <div class="bg-white text-primary-custom rounded-circle p-2">
+                                    <i class="fas fa-bell"></i>
+                                </div>
+                                <div>
+                                    <small class="d-block opacity-75">Just now</small>
+                                    <p class="mb-0 text-sm">Your complaint #504 has been marked as Resolved.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lost & Found View -->
+            <div id="lost-found-section" class="module-section d-none">
+                <h2 class="mb-4">Lost & Found</h2>
+                <div class="row">
+                    <!-- Report Form -->
+                    <div class="col-lg-7">
+                        <div class="custom-card">
+                            <h4 class="mb-4">Report Lost/Found Item</h4>
+                            <form id="lost-found-form">
+                                <div class="mb-3">
+                                    <label class="form-label-custom">Item Name</label>
+                                    <input type="text" class="form-control-custom" id="lf-title"
+                                        placeholder="e.g. Black Backpack" required>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label-custom">Category</label>
+                                        <select class="form-control-custom" id="lf-type">
+                                            <option value="Lost">Lost Item</option>
+                                            <option value="Found">Found Item</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label-custom">Upload Image</label>
+                                        <input type="file" class="form-control-custom" id="lf-image" accept="image/*">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label-custom">Description</label>
+                                    <textarea class="form-control-custom" id="lf-description" rows="4"
+                                        placeholder="Describe the item..."></textarea>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label-custom">Image (URL)</label>
+                                    <input type="url" class="form-control-custom" id="lf-image"
+                                        placeholder="https://...">
+                                </div>
+                                <button type="submit" class="btn-success-custom">Submit Report</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right List -->
+                    <div class="col-lg-5">
+                        <h4 class="mb-3">Recent Listings</h4>
+                        <div id="lost-found-list">
+                            <!-- Items injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complaints View -->
+            <div id="complaints-section" class="module-section d-none">
+                <h2 class="mb-4">Complaints</h2>
+                <div class="row">
+                    <!-- Complaint Form -->
+                    <div class="col-lg-7">
+                        <div class="custom-card">
+                            <h4 class="mb-4">Submit Complaint</h4>
+                            <form id="complaint-form">
+                                <div class="mb-3">
+                                    <label class="form-label-custom">Complaint Title</label>
+                                    <input type="text" class="form-control-custom" placeholder="e.g. WiFi not working"
+                                        required>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label-custom">Category</label>
+                                        <select class="form-control-custom" id="c-category">
+                                            <option value="Infrastructure">Infrastructure</option>
+                                            <option value="Academic">Academic</option>
+                                            <option value="Cleanliness">Cleanliness</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label-custom">Priority</label>
+                                        <select class="form-control-custom" id="c-priority">
+                                            <option value="Low">Low</option>
+                                            <option value="Medium">Medium</option>
+                                            <option value="High">High</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label-custom">Description</label>
+                                    <textarea class="form-control-custom" id="c-description" rows="4"
+                                        required></textarea>
+                                </div>
+                                <button type="submit" class="btn-primary-custom">Submit Complaint</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- My Complaints -->
+                    <div class="col-lg-5">
+                        <div class="custom-card">
+                            <h5 class="mb-3">My Complaints</h5>
+                            <div id="complaints-list">
+                                <!-- List injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Volunteer View -->
+            <div id="volunteers-section" class="module-section d-none">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Community Events</h2>
+                    <button class="btn-success-custom" data-bs-toggle="modal" data-bs-target="#addVolunteerModal">
+                        <i class="fas fa-plus me-2"></i> Register New
+                    </button>
+                </div>
+
+                <div class="row" id="volunteers-list">
+                    <!-- Events Injected Here -->
+                    <!-- Hardcoded Example for Design Match -->
+                    <div class="col-md-4 mb-4">
+                        <div class="event-card">
+                            <img src="https://images.unsplash.com/photo-1559027615-cd4628902f4a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+                                class="event-img" alt="Cleanup">
+                            <div class="event-body">
+                                <div class="event-date">Saturday, 25th June</div>
+                                <h5 class="mb-2">Community Cleanup</h5>
+                                <p class="text-muted text-sm mb-3">City Park</p>
+                                <button class="btn-success-custom w-100 btn-sm">Register</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Hidden Modals (Keep existing structure if needed, or rely on inline forms) -->
+    <!-- We've moved forms inline for Lost & Found and Complaints to match design -->
+    <!-- Volunteer Modal still useful for quick adds -->
+    <div class="modal fade" id="addVolunteerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content border-0 rounded-4 p-3">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Register for Event</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="volunteer-form">
+                        <div class="mb-3">
+                            <label class="form-label-custom">Event Name</label>
+                            <input type="text" class="form-control-custom" id="v-event" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label-custom">Availability</label>
+                            <select class="form-control-custom" id="v-availability">
+                                <option>Weekends</option>
+                                <option>Weekdays</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label-custom">Contact</label>
+                            <input type="text" class="form-control-custom" id="v-contact" required>
+                        </div>
+                        <button type="submit" class="btn-success-custom w-100">Confirm Registration</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Custom JS -->
+    <script src="js/storage.js"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/lost_found.js"></script>
+    <script src="js/complaints.js"></script>
+    <script src="js/volunteers.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        // Simple script to handle UI tabs in Auth
+        function switchUserType(type) {
+            document.querySelectorAll('.auth-tab').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            // Update hidden input if it exists
+            const roleInput = document.getElementById('login-role');
+            if (roleInput) roleInput.value = type;
+        }
+    </script>
+</body>
+
+</html>
