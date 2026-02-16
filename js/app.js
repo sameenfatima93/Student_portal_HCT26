@@ -3,11 +3,11 @@ document.addEventListener('DOMContentLoaded', () => {
     AuthUI.init();
 
     // Check Supabase Authentication State
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
         handleSession(session);
     });
 
-    supabase.auth.onAuthStateChange((event, session) => {
+    supabaseClient.auth.onAuthStateChange((event, session) => {
         handleSession(session);
     });
 

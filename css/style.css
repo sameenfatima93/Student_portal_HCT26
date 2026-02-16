@@ -5,7 +5,7 @@
     /* Saylani Green */
     --primary-light: #e8f5e9;
     --primary-dark: #4a8a20;
-    --secondary-color: #0057a8;
+    --secondary-color: #044638;
     /* Saylani Blue */
     --text-dark: #1e293b;
     --text-muted: #64748b;
@@ -98,6 +98,22 @@ h6 {
     box-shadow: var(--card-shadow);
     padding: 24px;
     margin-bottom: 24px;
+}
+
+/* Logo Positioning */
+.auth-wrapper {
+    position: relative;
+    /* Ensure wrapper is relative for absolute children */
+}
+
+.auth-logo {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 80px;
+    /* Adjust size as needed */
+    height: auto;
+    z-index: 10;
 }
 
 /* Auth Layout */
@@ -283,6 +299,24 @@ h6 {
 
     .sidebar.show {
         transform: translateX(0);
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 90;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+        opacity: 1;
     }
 }
 

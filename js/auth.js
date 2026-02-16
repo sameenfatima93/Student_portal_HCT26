@@ -1,7 +1,7 @@
 class Auth {
     // Register new user (Async)
     static async register(user) {
-        const { data, error } = await supabase.auth.signUp({
+        const { data, error } = await supabaseClient.auth.signUp({
             email: user.email,
             password: user.password,
             options: {
@@ -21,7 +21,7 @@ class Auth {
 
     // Login user (Async)
     static async login(email, password) {
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
             email: email,
             password: password
         });
@@ -35,7 +35,7 @@ class Auth {
 
     // Logout (Async)
     static async logout() {
-        const { error } = await supabase.auth.signOut();
+        const { error } = await supabaseClient.auth.signOut();
         if (error) throw new Error(error.message);
         window.location.reload();
     }
